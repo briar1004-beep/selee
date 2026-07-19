@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>팀 점수판</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            padding: 20px;
+            max-width: 600px;
+            width: 100%;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+        }
+
+        .scoreboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .team-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 10px;
+            padding: 15px 10px;
+            text-align: center;
+            color: white;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .team-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .team-name {
+            font-size: 0.9em;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .score {
+            font-size: 1.8em;
+            font-weight: bold;
+            margin: 8px 0;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 5px;
+            margin-top: 8px;
+        }
+
+        button {
+            flex: 1;
+            padding: 6px 8px;
+            border: none;
+            border-radius: 5px;
+            font-size: 0.75em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: white;
+            border: 1px solid white;
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .add-btn {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .add-btn:hover {
+            background: rgba(255, 255, 255, 0.5);
+            transform: scale(1.05);
+        }
+
+        .reset-btn {
+            background: rgba(255, 59, 48, 0.5);
+            border-color: #ff3b30;
+        }
+
+        .reset-btn:hover {
+            background: rgba(255, 59, 48, 0.8);
+        }
+
+        .controls {
+            display: flex;
+            gap: 5px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #eee;
+        }
+
+        .control-btn {
+            padding: 8px 15px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 0.8em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .control-btn:hover {
+            background: #764ba2;
+            transform: scale(1.05);
+        }
+
+        .control-btn:active {
+            transform: scale(0.95);
+        }
+
+        .round-info {
+            text-align: center;
+            margin-bottom: 15px;
+            font-size: 0.9em;
+            color: #666;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+
+            h1 {
+                font-size: 1.2em;
+                margin-bottom: 15px;
+            }
+
+            .score {
+                font-size: 1.5em;
+            }
+
+            .team-name {
+                font-size: 0.8em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🏆 팀 점수판</h1>
+        <div class="round-info">
+            <span>라운드: <strong id="round">1</strong></span>
+        </div>
+
+        <div class="scoreboard" id="scoreboard"></div>
+
+        <div class="controls">
+            <button class="control-btn" onclick="nextRound()">다음 라운드</button>
+            <button class="control-btn" onclick="resetAll()" style="background: #ff3b30;">전체 초기화</button>
+        </div>
+    </div>
+
+    <script>
+        const TEAMS_COUNT = 5;
+        const POINTS_PER_BUTTON = 5;
+
+        let teams = [];
+        let currentRound = 1;
+
+        function initializeTeams() {
+            teams = [];
+            for (let i = 1; i <= TEAMS_COUNT; i++) {
+                teams.push({
+                    name: `${i}조`,
+                    score: 0
+                });
+            }
+            render();
+        }
+
+        function addScore(index, points) {
+            teams[index].score += points;
+            render();
+        }
+
+        function resetTeam(index) {
+            teams[index].score = 0;
+            render();
+        }
+
+        function nextRound() {
+            currentRound++;
+            document.getElementById('round').textContent = currentRound;
+        }
+
+        function resetAll() {
+            if (confirm('정말 전체를 초기화하시겠습니까?')) {
+                initializeTeams();
+                currentRound = 1;
+                document.getElementById('round').textContent = currentRound;
+            }
+        }
+
+        function render() {
+            const scoreboard = document.getElementById('scoreboard');
+            scoreboard.innerHTML = '';
+
+            teams.forEach((team, index) => {
+                const card = document.createElement('div');
+                card.className = 'team-card';
+                card.innerHTML = `
+                    <div class="team-name">${team.name}</div>
+                    <div class="score">${team.score}</div>
+                    <div class="button-group">
+                        <button class="add-btn" onclick="addScore(${index}, ${POINTS_PER_BUTTON})">+${POINTS_PER_BUTTON}점</button>
+                        <button class="reset-btn" onclick="resetTeam(${index})">초기화</button>
+                    </div>
+                `;
+                scoreboard.appendChild(card);
+            });
+        }
+
+        // 초기화
+        initializeTeams();
+    </script>
+</body>
+</html>
